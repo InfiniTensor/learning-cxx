@@ -9,10 +9,17 @@ struct Tensor4D {
 
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
+
         // TODO: 填入正确的 shape 并计算 size
+        for (int i = 0; i < 4; i++) {
+            shape[i] = shape_[i];
+            size *= shape[i];
+        }
+
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
+
     ~Tensor4D() {
         delete[] data;
     }
@@ -21,13 +28,35 @@ struct Tensor4D {
     Tensor4D(Tensor4D const &) = delete;
     Tensor4D(Tensor4D &&) noexcept = delete;
 
-    // 这个加法需要支持“单向广播”。
-    // 具体来说，`others` 可以具有与 `this` 不同的形状，形状不同的维度长度必须为 1。
-    // `others` 长度为 1 但 `this` 长度不为 1 的维度将发生广播计算。
-    // 例如，`this` 形状为 `[1, 2, 3, 4]`，`others` 形状为 `[1, 2, 1, 4]`，
-    // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        // 先检查 others 是否可以广播到 this
+        for (int i = 0; i < 4; i++) {
+            ASSERT(shape[i] == others.shape[i] || others.shape[i] == 1,
+                   "others shape cannot broadcast to this shape");
+        }
+
+        for (unsigned int i0 = 0; i0 < shape[0]; i0++) {
+            for (unsigned int i1 = 0; i1 < shape[1]; i1++) {
+                for (unsigned int i2 = 0; i2 < shape[2]; i2++) {
+                    for (unsigned int i3 = 0; i3 < shape[3]; i3++) {
+                        unsigned int this_index =
+                            ((i0 * shape[1] + i1) * shape[2] + i2) * shape[3] + i3;
+
+                        unsigned int j0 = others.shape[0] == 1 ? 0 : i0;
+                        unsigned int j1 = others.shape[1] == 1 ? 0 : i1;
+                        unsigned int j2 = others.shape[2] == 1 ? 0 : i2;
+                        unsigned int j3 = others.shape[3] == 1 ? 0 : i3;
+
+                        unsigned int other_index =
+                            ((j0 * others.shape[1] + j1) * others.shape[2] + j2) * others.shape[3] + j3;
+
+                        data[this_index] += others.data[other_index];
+                    }
+                }
+            }
+        }
+
         return *this;
     }
 };
