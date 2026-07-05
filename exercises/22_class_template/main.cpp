@@ -1,5 +1,6 @@
 ﻿#include "../exercise.h"
 #include <cstring>
+
 // READ: 类模板 <https://zh.cppreference.com/w/cpp/language/class_template>
 
 template<class T>
@@ -9,10 +10,16 @@ struct Tensor4D {
 
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
-        // TODO: 填入正确的 shape 并计算 size
+
+        for (unsigned int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+            size *= shape[i];
+        }
+
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
+
     ~Tensor4D() {
         delete[] data;
     }
@@ -21,13 +28,52 @@ struct Tensor4D {
     Tensor4D(Tensor4D const &) = delete;
     Tensor4D(Tensor4D &&) noexcept = delete;
 
-    // 这个加法需要支持“单向广播”。
-    // 具体来说，`others` 可以具有与 `this` 不同的形状，形状不同的维度长度必须为 1。
-    // `others` 长度为 1 但 `this` 长度不为 1 的维度将发生广播计算。
-    // 例如，`this` 形状为 `[1, 2, 3, 4]`，`others` 形状为 `[1, 2, 1, 4]`，
-    // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
-        // TODO: 实现单向广播的加法
+        // 检查是否满足单向广播规则：
+        // others 的每个维度必须等于 this，或者等于 1。
+        for (unsigned int dim = 0; dim < 4; ++dim) {
+            ASSERT(
+                others.shape[dim] == shape[dim] ||
+                    others.shape[dim] == 1,
+                "Shapes cannot be broadcast"
+            );
+        }
+
+        unsigned int total_size =
+            shape[0] * shape[1] * shape[2] * shape[3];
+
+        for (unsigned int index = 0; index < total_size; ++index) {
+            // 将 this 的线性下标转换为四维坐标。
+            unsigned int remaining = index;
+
+            unsigned int i3 = remaining % shape[3];
+            remaining /= shape[3];
+
+            unsigned int i2 = remaining % shape[2];
+            remaining /= shape[2];
+
+            unsigned int i1 = remaining % shape[1];
+            remaining /= shape[1];
+
+            unsigned int i0 = remaining;
+
+            // others 中长度为 1 的维度使用坐标 0。
+            unsigned int o0 = others.shape[0] == 1 ? 0 : i0;
+            unsigned int o1 = others.shape[1] == 1 ? 0 : i1;
+            unsigned int o2 = others.shape[2] == 1 ? 0 : i2;
+            unsigned int o3 = others.shape[3] == 1 ? 0 : i3;
+
+            // 将 others 的四维坐标重新转换为线性下标。
+            unsigned int other_index =
+                ((o0 * others.shape[1] + o1) *
+                     others.shape[2] +
+                 o2) *
+                    others.shape[3] +
+                o3;
+
+            data[index] += others.data[other_index];
+        }
+
         return *this;
     }
 };

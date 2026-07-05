@@ -10,21 +10,33 @@ enum class DataType {
 ///        Rust enum 在实现上就是标签化联合体。
 struct TaggedUnion {
     DataType type;
-    // NOTICE: struct/union 可以相互任意嵌套。
+
     union {
         float f;
         double d;
     };
 };
 
-// TODO: 将这个函数模板化用于 sigmoid_dyn
-float sigmoid(float x) {
-    return 1 / (1 + std::exp(-x));
+// 将 sigmoid 模板化
+template <typename T>
+T sigmoid(T x) {
+    return T{1} / (T{1} + std::exp(-x));
 }
 
 TaggedUnion sigmoid_dyn(TaggedUnion x) {
     TaggedUnion ans{x.type};
-    // TODO: 根据 type 调用 sigmoid
+
+    // 根据标签读取和写入对应的 union 成员
+    switch (x.type) {
+        case DataType::Float:
+            ans.f = sigmoid(x.f);
+            break;
+
+        case DataType::Double:
+            ans.d = sigmoid(x.d);
+            break;
+    }
+
     return ans;
 }
 
@@ -41,5 +53,6 @@ int main(int argc, char **argv) {
     auto yd = sigmoid_dyn(xd);
     ASSERT(yd.type == DataType::Double, "type mismatch");
     ASSERT(yd.d == 1 / (1 + std::exp(-5.0)), "sigmoid double");
+
     return 0;
 }
