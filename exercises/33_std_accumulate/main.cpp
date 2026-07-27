@@ -1,5 +1,7 @@
 ﻿#include "../exercise.h"
 #include <numeric>
+#include <functional>
+#include <iterator>
 
 // READ: `std::accumulate` <https://zh.cppreference.com/w/cpp/algorithm/accumulate>
 
@@ -11,7 +13,7 @@ int main(int argc, char **argv) {
     //       - 形状为 shape；
     //       - 连续存储；
     //       的张量占用的字节数
-    // int size =
+    int size = std::accumulate(std::begin(shape), std::end(shape), static_cast<int>(sizeof(DataType)), std::multiplies<int>{});
     ASSERT(size == 602112, "4x1x3x224x224 = 602112");
     return 0;
 }
