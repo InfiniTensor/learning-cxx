@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (int i = 0; i < 4; i++) {
+            shape[i] = shape_[i];
+            size = size * shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,22 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        for (unsigned int a = 0; a < shape[0]; ++a)
+            for (unsigned int b = 0; b < shape[1]; ++b)
+                for (unsigned int c = 0; c < shape[2]; ++c)
+                    for (unsigned int d = 0; d < shape[3]; ++d) {
+                        // this 的下標
+                        auto idx = ((a * shape[1] + b) * shape[2] + c) * shape[3] + d;
+                        // others 的下標：某維長度為 1 就取 0，否則用 a/b/c/d
+                        auto oa = others.shape[0] == 1 ? 0 : a;
+                        auto ob = others.shape[1] == 1 ? 0 : b;
+                        auto oc = others.shape[2] == 1 ? 0 : c;
+                        auto od = others.shape[3] == 1 ? 0 : d;
+                        // ... ob, oc, od 同理，你自己寫
+                        auto oidx = ((oa * others.shape[1] + ob) * others.shape[2] + oc) * others.shape[3] + od; /* 用 oa,ob,oc,od 和 others.shape 算線性下標 */
+                        ;
+                        data[idx] += others.data[oidx];
+                    }
         return *this;
     }
 };
