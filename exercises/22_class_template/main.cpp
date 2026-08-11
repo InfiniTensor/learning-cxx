@@ -8,8 +8,13 @@ struct Tensor4D {
     T *data;
 
     Tensor4D(unsigned int const shape_[4], T const *data_) {
-        unsigned int size = 1;
-        // TODO: 填入正确的 shape 并计算 size
+        // 1. 拷贝输入的shape到当前对象
+        for (int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+        }
+        // 2. 计算Tensor总元素数
+        unsigned int size = shape[0] * shape[1] * shape[2] * shape[3];
+        // 3. 分配内存并拷贝数据
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -27,7 +32,34 @@ struct Tensor4D {
     // 例如，`this` 形状为 `[1, 2, 3, 4]`，`others` 形状为 `[1, 2, 1, 4]`，
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
-        // TODO: 实现单向广播的加法
+        // 计算当前Tensor的总元素数
+        unsigned int total_size = shape[0] * shape[1] * shape[2] * shape[3];
+        
+        // 遍历每个元素
+        for (unsigned int idx = 0; idx < total_size; ++idx) {
+            // 1. 计算当前元素的4维坐标 (n, c, h, w)
+            unsigned int n = idx / (shape[1] * shape[2] * shape[3]);
+            unsigned int rem = idx % (shape[1] * shape[2] * shape[3]);
+            unsigned int c = rem / (shape[2] * shape[3]);
+            rem = rem % (shape[2] * shape[3]);
+            unsigned int h = rem / shape[3];
+            unsigned int w = rem % shape[3];
+
+            // 2. 广播映射：others维度为1时，坐标取0
+            unsigned int n_other = (others.shape[0] == 1) ? 0 : n;
+            unsigned int c_other = (others.shape[1] == 1) ? 0 : c;
+            unsigned int h_other = (others.shape[2] == 1) ? 0 : h;
+            unsigned int w_other = (others.shape[3] == 1) ? 0 : w;
+
+            // 3. 计算others中对应元素的一维索引
+            unsigned int other_idx = n_other * others.shape[1] * others.shape[2] * others.shape[3]
+                                   + c_other * others.shape[2] * others.shape[3]
+                                   + h_other * others.shape[3]
+                                   + w_other;
+
+            // 4. 执行加法
+            data[idx] += others.data[other_idx];
+        }
         return *this;
     }
 };

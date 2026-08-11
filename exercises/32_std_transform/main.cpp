@@ -8,8 +8,19 @@
 
 int main(int argc, char **argv) {
     std::vector<int> val{8, 13, 21, 34, 55};
-    // TODO: 调用 `std::transform`，将 `v` 中的每个元素乘以 2，并转换为字符串，存入 `ans`
-    // std::vector<std::string> ans
+    // 初始化ans，大小与val一致（确保输出迭代器有足够空间）
+    std::vector<std::string> ans(val.size());
+    
+    // 调用std::transform执行转换：整数×2 → 转为字符串
+    std::transform(
+        val.begin(),          // 输入起始迭代器
+        val.end(),            // 输入结束迭代器
+        ans.begin(),          // 输出起始迭代器
+        [](int num) {         // 转换函数（lambda表达式）
+            return std::to_string(num * 2); // 先×2，再转字符串
+        }
+    );
+
     ASSERT(ans.size() == val.size(), "ans size should be equal to val size");
     ASSERT(ans[0] == "16", "ans[0] should be 16");
     ASSERT(ans[1] == "26", "ans[1] should be 26");

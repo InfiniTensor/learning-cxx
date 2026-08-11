@@ -1,17 +1,21 @@
 ﻿#include "../exercise.h"
 #include <map>
+// 补充string头文件（使用std::string）
+#include <string>
 
 // READ: `std::map` <https://zh.cppreference.com/w/cpp/container/map>
 // READ: `std::unordered_map` <https://zh.cppreference.com/w/cpp/container/unordered_map>
 
 template<class k, class v>
 bool key_exists(std::map<k, v> const &map, k const &key) {
-    // TODO: 实现函数
+    // 查找键：find返回迭代器，end()表示未找到
+    return map.find(key) != map.end();
 }
 
 template<class k, class v>
 void set(std::map<k, v> &map, k key, v value) {
-    // TODO: 实现函数
+    // []运算符：存在则覆盖，不存在则插入
+    map[key] = value;
 }
 
 // ---- 不要修改以下代码 ----
