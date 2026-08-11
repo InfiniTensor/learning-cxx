@@ -45,19 +45,22 @@ struct B : public A {
 };
 
 int main(int argc, char **argv) {
-    X x = X(1);
-    A a = A(2);
-    B b = B(3);
+    // 触发 B 的构造 → A 的构造 → X 的构造
+    B b(42);
+    // 触发 B 的复制构造 → A 的复制构造 → X 的复制构造
+    B b2 = b;
+    // 离开作用域时触发 B 的析构 → X 的析构 → A 的析构
+    return 0;
+}
 
     // TODO: 补全三个类型的大小
-    static_assert(sizeof(X) == ?, "There is an int in X");
-    static_assert(sizeof(A) == ?, "There is an int in A");
-    static_assert(sizeof(B) == ?, "B is an A with an X");
+    static_assert(sizeof(X) == sizeof(int), "There is an int in X");
+    static_assert(sizeof(A) == sizeof(int), "There is an int in A");
+    static_assert(sizeof(B) == sizeof(A) + sizeof(X), "B is an A with an X");
 
-    i = 0;
-    std::cout << std::endl
-              << "-------------------------" << std::endl
-              << std::endl;
+    
+              
+            
 
     // 这是不可能的，A 无法提供 B 增加的成员变量的值
     // B ba = A(4);
@@ -68,10 +71,10 @@ int main(int argc, char **argv) {
     // THINK: 这样的代码是“安全”的吗？
     // NOTICE: 真实场景中不太可能出现这样的代码
 
-    i = 0;
-    std::cout << std::endl
-              << "-------------------------" << std::endl
-              << std::endl;
+   
+    
+              
+             
 
-    return 0;
-}
+   
+

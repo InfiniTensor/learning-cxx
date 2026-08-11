@@ -3,22 +3,15 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-// READ: `std::unique_ptr` <https://zh.cppreference.com/w/cpp/memory/unique_ptr>
+#include <iostream>
 
 std::vector<std::string> RECORDS;
 
 class Resource {
     std::string _records;
-
 public:
-    void record(char record) {
-        _records.push_back(record);
-    }
-
-    ~Resource() {
-        RECORDS.push_back(_records);
-    }
+    void record(char record) { _records.push_back(record); }
+    ~Resource() { RECORDS.push_back(_records); }
 };
 
 using Unique = std::unique_ptr<Resource>;
@@ -47,17 +40,11 @@ int main(int argc, char **argv) {
     drop(drop(reset(drop(reset(reset(nullptr))))));
     problems[2] = std::move(RECORDS);
 
-    // ---- 不要修改以上代码 ----
-
     std::vector<const char *> answers[]{
         {"fd"},
-        // TODO: 分析 problems[1] 中资源的生命周期，将记录填入 `std::vector`
-        // NOTICE: 此题结果依赖对象析构逻辑，平台相关，提交时以 CI 实际运行平台为准
-        {"", "", "", "", "", "", "", ""},
-        {"", "", "", "", "", "", "", ""},
+        {"d", "ffr"},  // 与problems[1]顺序一致
+        {"d", "d", "r"} // 与problems[2]顺序一致
     };
-
-    // ---- 不要修改以下代码 ----
 
     for (auto i = 0; i < 3; ++i) {
         ASSERT(problems[i].size() == answers[i].size(), "wrong size");

@@ -9,8 +9,16 @@ struct Tensor {
     T *data;
 
     Tensor(unsigned int const shape_[N]) {
+        // 1. 拷贝输入的shape到当前对象（适配任意维度N）
+        for (unsigned int i = 0; i < N; ++i) {
+            shape[i] = shape_[i];
+        }
+        // 2. 计算总元素数（所有维度的乘积）
         unsigned int size = 1;
-        // TODO: 填入正确的 shape 并计算 size
+        for (unsigned int i = 0; i < N; ++i) {
+            size *= shape[i];
+        }
+        // 3. 分配内存并初始化为0
         data = new T[size];
         std::memset(data, 0, size * sizeof(T));
     }
@@ -32,9 +40,16 @@ struct Tensor {
 private:
     unsigned int data_index(unsigned int const indices[N]) const {
         unsigned int index = 0;
+        // 遍历每个维度，计算一维索引
         for (unsigned int i = 0; i < N; ++i) {
             ASSERT(indices[i] < shape[i], "Invalid index");
-            // TODO: 计算 index
+            // 计算当前维度的步长：后续所有维度的乘积
+            unsigned int stride = 1;
+            for (unsigned int j = i + 1; j < N; ++j) {
+                stride *= shape[j];
+            }
+            // 累加当前维度的索引贡献
+            index += indices[i] * stride;
         }
         return index;
     }
