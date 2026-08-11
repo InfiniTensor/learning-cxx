@@ -12,10 +12,14 @@ int main(int argc, char **argv) {
     ASSERT(vec.size() == 100, "Make this assertion pass.");
     // NOTICE: 平台相关！注意 CI:Ubuntu 上的值。
     std::cout << "sizeof(std::vector<bool>) = " << sizeof(std::vector<bool>) << std::endl;
-    // 课程使用 Ubuntu CI 评测，此处按平台填写 40；
-    // 但Windows MSVC 下通常为 32，因此在我的本地运行可能在此断言失败。
-    ASSERT(sizeof(vec) == 32, "Fill in the correct value.");
-    ASSERT(sizeof(vec) == 40, "Fill in the correct value.");
+    // std::vector<bool> 的对象大小取决于编译器和标准库实现。
+#if defined(_MSC_VER)
+    constexpr std::size_t EXPECTED_SIZE = 32;
+#else
+    constexpr std::size_t EXPECTED_SIZE = 40;
+#endif
+    ASSERT(sizeof(vec) == EXPECTED_SIZE,
+           "Unexpected sizeof(std::vector<bool>).");
     {
         vec[20] = false;
         ASSERT(!vec[20], "Fill in `vec[20]` or `!vec[20]`.");
