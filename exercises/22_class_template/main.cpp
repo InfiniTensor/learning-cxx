@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (unsigned int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+            size *= shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,26 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        unsigned int size = 1;
+        for (unsigned int i = 0; i < 4; ++i) {
+            ASSERT(others.shape[i] == 1 || others.shape[i] == shape[i], "Shapes cannot be broadcast");
+            size *= shape[i];
+        }
+
+        for (unsigned int index = 0; index < size; ++index) {
+            unsigned int remaining = index;
+            unsigned int others_index = 0;
+            unsigned int others_stride = 1;
+            for (int dimension = 3; dimension >= 0; --dimension) {
+                unsigned int coordinate = remaining % shape[dimension];
+                remaining /= shape[dimension];
+                if (others.shape[dimension] != 1) {
+                    others_index += coordinate * others_stride;
+                }
+                others_stride *= others.shape[dimension];
+            }
+            data[index] += others.data[others_index];
+        }
         return *this;
     }
 };
