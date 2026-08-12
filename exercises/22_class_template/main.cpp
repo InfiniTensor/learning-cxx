@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for(int i=0;i<4;++i){
+            shape[i]=shape_[i];
+            size *=shape_[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -26,8 +30,41 @@ struct Tensor4D {
     // `others` 长度为 1 但 `this` 长度不为 1 的维度将发生广播计算。
     // 例如，`this` 形状为 `[1, 2, 3, 4]`，`others` 形状为 `[1, 2, 1, 4]`，
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
+    //让形状不同、但逻辑上兼容的 Tensor 可以直接进行运算，而不需要人工复制数据把它们变成相同形状。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        for(int i = 0;i<4;++i){
+            ASSERT(
+                others.shape[i] == shape[i] || others.shape[i] ==1,
+                "Shape mismatch"
+            );
+        }
+        for (unsigned int i0 = 0; i0 < shape[0]; ++i0) {
+        for (unsigned int i1 = 0; i1 < shape[1]; ++i1) {
+            for (unsigned int i2 = 0; i2 < shape[2]; ++i2) {
+                for (unsigned int i3 = 0; i3 < shape[3]; ++i3) {
+
+                    // this 的一维下标
+                    unsigned int index =
+                        ((i0 * shape[1] + i1) * shape[2] + i2) * shape[3] + i3;
+
+                    // others 对应的四维坐标
+                    unsigned int j0 = others.shape[0] == 1 ? 0 : i0;
+                    unsigned int j1 = others.shape[1] == 1 ? 0 : i1;
+                    unsigned int j2 = others.shape[2] == 1 ? 0 : i2;
+                    unsigned int j3 = others.shape[3] == 1 ? 0 : i3;
+
+                    // others 的一维下标
+                    unsigned int other_index =
+                        ((j0 * others.shape[1] + j1)
+                            * others.shape[2] + j2)
+                            * others.shape[3] + j3;
+
+                    data[index] += others.data[other_index];
+                }
+            }
+        }
+    }
         return *this;
     }
 };
@@ -107,3 +144,38 @@ int main(int argc, char **argv) {
         }
     }
 }
+
+
+
+//                 Tensor4D<T>
+//                      │
+//         ┌────────────┴────────────┐
+//         │                         │
+//       shape                     data
+//    [1,2,3,4]                      │
+//         │                         ↓
+//         │                 new T[24]
+//         │                         │
+//         │                  [1 2 3 ... 24]
+//         │
+//         ↓
+//    描述数据形状
+
+
+// Tensor4D<int>       → int Tensor
+// Tensor4D<float>     → float Tensor
+// Tensor4D<double>    → double Tensor
+
+
+// t0 += t1
+//      │
+//      ↓
+// operator+=(const Tensor4D& others)
+//      │
+//      ├── shape 相同 → 逐元素相加
+//      │
+//      └── 某些 others.shape[i] == 1
+//                   ↓
+//                 广播
+//                   ↓
+//               再逐元素相加
