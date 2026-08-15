@@ -1,4 +1,5 @@
 ﻿#include "../exercise.h"
+#include <iterator>
 #include <vector>
 
 // 张量即多维数组。连续存储张量即逻辑结构与存储结构一致的张量。
@@ -18,6 +19,17 @@ std::vector<udim> strides(std::vector<udim> const &shape) {
     // TODO: 完成函数体，根据张量形状计算张量连续存储时的步长。
     // READ: 逆向迭代器 std::vector::rbegin <https://zh.cppreference.com/w/cpp/container/vector/rbegin>
     //       使用逆向迭代器可能可以简化代码
+    auto stride_iter = strides.rbegin();
+    auto shape_iter = shape.rbegin();
+    
+    *stride_iter = 1;
+    auto next_stride_iter = stride_iter + 1;
+    while(next_stride_iter != strides.rend()) {
+        *next_stride_iter = (*shape_iter) * (*stride_iter);
+        stride_iter++;
+        shape_iter++;
+        next_stride_iter++;
+    }
     return strides;
 }
 

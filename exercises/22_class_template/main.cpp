@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for(int i = 0; i < 4; i++) {
+            shape[i] = shape_[i];
+            size *= shape_[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,48 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+
+        // 1. 获取当前张量各个维度的大小 (最外层到最内层: w, z, y, x)
+        unsigned int dim_w = shape[0];
+        unsigned int dim_z = shape[1];
+        unsigned int dim_y = shape[2];
+        unsigned int dim_x = shape[3];
+
+        // 2. 计算当前张量的步长 (Stride)
+        // stride_x = 1 (省略不写)
+        unsigned int stride_y = dim_x;
+        unsigned int stride_z = dim_y * stride_y;
+        unsigned int stride_w = dim_z * stride_z;
+        unsigned int total_size = dim_w * stride_w;
+
+        // 3. 计算 others 张量的步长 (用于广播时的地址映射)
+        // 注意：即使 others 某个维度是 1，步长照算不误
+        unsigned int o_stride_y = others.shape[3];
+        unsigned int o_stride_z = others.shape[2] * o_stride_y;
+        unsigned int o_stride_w = others.shape[1] * o_stride_z;
+
+        for (unsigned int idx = 0; idx < total_size; ++idx) {
+            // --- 一维索引解码为 四维坐标 (w, z, y, x) ---
+            unsigned int w = (idx / stride_w);// 最外层，可以不取模
+            unsigned int z = (idx / stride_z) % dim_z;
+            unsigned int y = (idx / stride_y) % dim_y;
+            unsigned int x = idx % dim_x;// 最内层 x，变化最快
+            // 如果 others.shape 是 1，坐标 % 1 恒等于 0，永远读 others 的第 0 个元素
+            // 如果 others.shape 和 this 相同，坐标 % 形状 = 原坐标，正常读取
+            unsigned int ow = w % others.shape[0];
+            unsigned int oz = z % others.shape[1];
+            unsigned int oy = y % others.shape[2];
+            unsigned int ox = x % others.shape[3];
+
+            // clang-format off
+            unsigned int others_idx = ow * o_stride_w
+                                    + oz * o_stride_z
+                                    + oy * o_stride_y
+                                    + ox;
+            // clang-format on
+
+            data[idx] += others.data[others_idx];
+        }
         return *this;
     }
 };
