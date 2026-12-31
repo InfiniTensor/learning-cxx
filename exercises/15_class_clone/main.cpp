@@ -42,7 +42,7 @@ public:
     //         本质上，方法是隐藏了 this 参数的函数
     //         const 修饰作用在 this 上，因此它们实际上参数不同
     size_t get(int i) const {
-        if (i <= cached) {
+        if (i >= 0 && i <= cached) {
             return cache[i];
         }
         ASSERT(false, "i out of range");

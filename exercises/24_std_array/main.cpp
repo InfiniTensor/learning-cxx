@@ -7,7 +7,7 @@
 // TODO: 将下列 `?` 替换为正确的代码
 int main(int argc, char **argv) {
     {
-        std::array<int, 5> arr{{1, 2, 3, 4, 5}};
+        std::array<int, 5> arr{1, 2, 3, 4, 5};
         ASSERT(arr.size() == 5, "Fill in the correct value.");
         ASSERT(sizeof(arr) == 5 * sizeof(int), "Fill in the correct value.");
         int ans[]{1, 2, 3, 4, 5};
